@@ -384,7 +384,7 @@ func (s *Service) ChangeRightsHolder(authID domain.AuthorizationID, newHolder, a
 		a.UpdatedAt = now
 		s.store.SaveAuthorization(a)
 		for _, r := range s.store.ListReferencesByArtwork(a.ArtworkID) {
-			if r.AuthorizationID != a.ID && r.IsActive() {
+			if r.AuthorizationID == a.ID && r.IsActive() {
 				rev, _ := s.store.RevokeReference(r.ID, now, "rights holder changed; re-authorization required")
 				s.record(actor, "reference.revoked", "reference", string(rev.ID), map[string]any{
 					"reason": "rights holder change",
